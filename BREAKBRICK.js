@@ -70,31 +70,64 @@ let gameState = 'start';
 
 // ════════════════════════════════════════════════════
 //  preload()
-//  배경음악 7곡을 로컬 mp3 파일로 로드
-//  같은 폴더 안에 mp3 파일이 있어야 함
+//  배경음악 7곡 로컬 mp3 로드
+//  로드 실패해도 게임은 정상 실행 (null 처리)
 // ════════════════════════════════════════════════════
 function preload() {
-  bgTracks[0] = loadSound('별하늘.mp3');
-  bgTracks[1] = loadSound('outerplanet.mp3');
-  bgTracks[2] = loadSound('Apocalypse.mp3');
-  bgTracks[3] = loadSound('아포칼립스 세상 속 홀로.mp3');
-  bgTracks[4] = loadSound('우거진 풀숲.mp3');
-  bgTracks[5] = loadSound('우거진 풀숲 2.mp3');
-  bgTracks[6] = loadSound('우거진 풀숲 3.mp3');
+  // 로드 성공 시 배열에 저장, 실패 시 null → playBgTrack에서 건너뜀
+  let trackFiles = [
+    '별하늘.mp3',
+    'outerplanet.mp3',
+    'Apocalypse.mp3',
+    '아포칼립스 세상 속 홀로.mp3',
+    '우거진 풀숲.mp3',
+    '우거진 풀숲 2.mp3',
+    '우거진 풀숲 3.mp3',
+  ];
+
+  let i = 0;
+  while (i < trackFiles.length) {
+    bgTracks.push(null); // 먼저 null로 자리 잡기
+    i++;
+  }
+
+  i = 0;
+  while (i < trackFiles.length) {
+    let idx = i; // 클로저 캡처용
+    bgTracks[idx] = loadSound(
+      trackFiles[idx],
+      function() {}, // 성공 콜백 (아무것도 안 해도 됨)
+      function() { bgTracks[idx] = null; } // 실패 시 null로 설정
+    );
+    i++;
+  }
 }
 
 
 // ════════════════════════════════════════════════════
 //  playBgTrack()
 //  현재 곡 정지 후 지정 인덱스 곡 루프 재생
+//  null인 곡(로드 실패)은 건너뜀
 // ════════════════════════════════════════════════════
 function playBgTrack(index) {
-  if (currentTrack !== null && bgTracks[currentTrack].isPlaying()) {
+  // 현재 재생 중인 곡 정지
+  if (currentTrack !== null && bgTracks[currentTrack] !== null && bgTracks[currentTrack].isPlaying()) {
     bgTracks[currentTrack].stop();
   }
-  currentTrack = index % bgTracks.length;
-  bgTracks[currentTrack].setVolume(0.5);
-  bgTracks[currentTrack].loop();
+
+  // null 아닌 곡 찾을 때까지 순환
+  let tried = 0;
+  while (tried < bgTracks.length) {
+    let candidate = (index + tried) % bgTracks.length;
+    if (bgTracks[candidate] !== null) {
+      currentTrack = candidate;
+      bgTracks[currentTrack].setVolume(0.5);
+      bgTracks[currentTrack].loop();
+      return;
+    }
+    tried++;
+  }
+  // 재생 가능한 곡이 하나도 없으면 그냥 종료
 }
 
 
