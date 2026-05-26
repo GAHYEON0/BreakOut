@@ -77,10 +77,10 @@ function preload() {
   bgTracks[0] = loadSound('별하늘.mp3');
   bgTracks[1] = loadSound('outerplanet.mp3');
   bgTracks[2] = loadSound('Apocalypse.mp3');
-  bgTracks[3] = loadSound('아포칼립스_세상_속_홀로.mp3');
-  bgTracks[4] = loadSound('우거진_풀숲.mp3');
-  bgTracks[5] = loadSound('우거진_풀숲_2.mp3');
-  bgTracks[6] = loadSound('우거진_풀숲_3.mp3');
+  bgTracks[3] = loadSound('아포칼립스 세상 속 홀로.mp3');
+  bgTracks[4] = loadSound('우거진 풀숲.mp3');
+  bgTracks[5] = loadSound('우거진 풀숲 2.mp3');
+  bgTracks[6] = loadSound('우거진 풀숲 3.mp3');
 }
 
 
